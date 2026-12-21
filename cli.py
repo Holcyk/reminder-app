@@ -56,6 +56,19 @@ def prompt_int(prompt_text: str) -> int:
         except ValueError:
             print("Podaj liczbę całkowitą!")
 
+def print_reminders(reminders : list[dict]) -> None:
+    if not reminders:
+        print("Brak przypomnień do wyświetlenia")
+        return
+    else:
+        print("------- LISTA PRZYPOMNIEŃ -------")
+        print()
+
+        for reminder in reminders:
+            print(f"ID przypomnienia: {reminder.get('id')} | Nazwa: {reminder.get('title')} | Data: {reminder.get('date')} | Czas: {reminder.get('time')} | Kategoria: {reminder.get('category', 'Brak')}")
+            print(f"Opis: {reminder.get('description') or 'Brak'}")
+            print()
+
 
 if __name__ == "__main__":
     show_manual()
@@ -63,3 +76,20 @@ if __name__ == "__main__":
     godzina = prompt_time("Podaj czas w formacie GG:MM (np. 14:30): ")
     nr_id = prompt_int("Podaj liczbę całkowitą (np. 1): ")
     print(f"Zapisano: {data_uzytkownika} {godzina}, ID={nr_id}")
+
+    print_reminders(reminders=[{
+          "id": 1,
+          "title": "Oddać projekt z Pythona",
+          "date": "2027-01-15",
+          "time": "23:59",
+          "category": "studia",
+          "description": "Wysłać link do repozytorium"},
+        {
+            "id": 2,
+            "title": "Wrócić do Wrocławia",
+            "date": "2027-01-12",
+            "time": "15:30",
+            "category": "studia",
+            "description": ""
+        }
+    ])
