@@ -68,3 +68,42 @@ def validate_username(username: str) -> tuple[bool, str]:
     if not all(char.isalnum() or char in ALLOWED_SPECIAL_CHARS for char in name):
         return False, "Nazwa może zawierać tylko litery, cyfry oraz znaki '_' i '-'."
     return True, ""
+
+
+def find_username(data: dict, username: str) -> str | None:
+    """Zwraca klucz istniejącego użytkownika (bez względu na wielkość liter) albo None."""
+    if not isinstance(username, str):
+        return None
+    wanted = normalize_username(username)
+    for existing in _get_users(data):
+        if existing.strip().lower() == wanted:
+            return existing
+    return None
+
+
+def user_exists(data: dict, username: str) -> bool:
+    """Sprawdza, czy użytkownik o podanej nazwie istnieje."""
+    return find_username(data, username) is not None
+
+
+def list_users(data: dict) -> list[str]:
+    """Zwraca alfabetyczną listę nazw wszystkich użytkowników."""
+    return sorted(_get_users(data), key=str.lower)
+
+
+def create_user(data: dict, username: str) -> tuple[bool, str]:
+    """Tworzy nowego użytkownika z pustymi listami kategorii i przypomnień.
+
+    Zwraca (True, nazwa zapisana w danych) albo (False, komunikat błędu).
+    """
+    if not isinstance(data, dict):
+        return False, "Nieprawidłowe dane – oczekiwano słownika."
+    is_valid, error = validate_username(username)
+    if not is_valid:
+        return False, error
+    name = normalize_username(username)
+    if user_exists(data, name):
+        return False, f"Użytkownik '{name}' już istnieje."
+    ensure_data_structure(data)
+    data["users"][name] = empty_user_data()
+    return True, name
